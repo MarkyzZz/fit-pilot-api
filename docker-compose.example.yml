@@ -67,6 +67,21 @@ services:
         networks:
             - fp
 
+    fp-frontend:
+        container_name: fp-frontend
+        image: 'node:22-alpine'
+        working_dir: /app
+        command: sh -c "npm ci && npx ng serve --host 0.0.0.0 --port 4200"
+        ports:
+            - '${FRONTEND_PORT:-4200}:4200'
+        volumes:
+            - '../fit-pilot-frontend:/app'
+            - 'fp-frontend-node_modules:/app/node_modules'
+        networks:
+            - fp
+        depends_on:
+            - fp-api
+
 networks:
     fp:
         driver: bridge
