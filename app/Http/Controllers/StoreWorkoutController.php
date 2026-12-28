@@ -15,9 +15,6 @@ class StoreWorkoutController extends Controller
         private readonly WorkoutRepositoryInterface $workouts,
     ) {}
 
-    /**
-     * Create a workout with its exercises. Positions follow the order of the exercises array.
-     */
     public function __invoke(StoreWorkoutRequest $request): JsonResponse
     {
         $workout = $this->createWorkout->handle($request->user(), $request->toData());

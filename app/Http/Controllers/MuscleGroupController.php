@@ -10,9 +10,6 @@ class MuscleGroupController extends Controller
 {
     public function __construct(private readonly MuscleGroupRepositoryInterface $muscleGroups) {}
 
-    /**
-     * List all muscle groups.
-     */
     public function __invoke(): AnonymousResourceCollection
     {
         return MuscleGroupResource::collection($this->muscleGroups->all());

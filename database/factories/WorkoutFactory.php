@@ -13,8 +13,6 @@ class WorkoutFactory extends Factory
     protected $model = Workout::class;
 
     /**
-     * Define the model's default state.
-     *
      * @return array<string, mixed>
      */
     public function definition(): array

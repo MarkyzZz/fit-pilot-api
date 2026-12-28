@@ -22,9 +22,6 @@ class AppServiceProvider extends ServiceProvider
         WorkoutRepositoryInterface::class => WorkoutRepository::class,
     ];
 
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
         if ($this->app->environment('local') && class_exists(LaravelsTelescopeProvider::class)) {
@@ -33,11 +30,5 @@ class AppServiceProvider extends ServiceProvider
         }
     }
 
-    /**
-     * Bootstrap any application services.
-     */
-    public function boot(): void
-    {
-        //
-    }
+    public function boot(): void {}
 }

@@ -13,10 +13,6 @@ class ExerciseRecommendationController extends Controller
 
     public function __construct(private readonly ExerciseRepositoryInterface $exercises) {}
 
-    /**
-     * Exercises that target at least one selected muscle group.
-     * Ranked by selected groups hit as primary, then by all selected groups hit, then by name.
-     */
     public function __invoke(ExerciseRecommendationRequest $request): AnonymousResourceCollection
     {
         return ExerciseRecommendationResource::collection($this->exercises->recommendations(
