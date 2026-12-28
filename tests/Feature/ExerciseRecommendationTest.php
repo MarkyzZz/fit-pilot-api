@@ -2,6 +2,7 @@
 
 namespace Feature;
 
+use App\Actions\Exercise\SyncExerciseMuscleGroupsAction;
 use App\Models\Exercise;
 use App\Models\User;
 use Database\Seeders\MuscleGroupSeeder;
@@ -109,7 +110,7 @@ class ExerciseRecommendationTest extends TestCase
             'primary_muscles' => $primaryMuscles,
             'secondary_muscles' => $secondaryMuscles,
         ]);
-        $exercise->syncMuscleGroups();
+        app(SyncExerciseMuscleGroupsAction::class)->handle($exercise);
 
         return $exercise;
     }
