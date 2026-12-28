@@ -2,6 +2,7 @@
 
 namespace Feature;
 
+use App\Models\Exercise;
 use App\Models\User;
 use App\Models\Workout;
 use App\Models\WorkoutExercise;
@@ -16,7 +17,7 @@ class ShowWorkoutTest extends TestCase
     #[Test]
     public function guest_cannot_view_a_workout(): void
     {
-        $workout = Workout::factory()->create();
+        $workout = Workout::factory()->for(User::factory())->create();
 
         $this->getJson(route('workouts.show', $workout))->assertUnauthorized();
     }
@@ -24,8 +25,8 @@ class ShowWorkoutTest extends TestCase
     #[Test]
     public function owner_can_view_their_workout(): void
     {
-        $workout = Workout::factory()->create();
-        WorkoutExercise::factory()->for($workout)->create();
+        $workout = Workout::factory()->for(User::factory())->create();
+        WorkoutExercise::factory()->for($workout)->for(Exercise::factory())->create();
 
         $this->actingAs($workout->user)
             ->getJson(route('workouts.show', $workout))
@@ -38,7 +39,7 @@ class ShowWorkoutTest extends TestCase
     #[Test]
     public function other_users_cannot_view_the_workout(): void
     {
-        $workout = Workout::factory()->create();
+        $workout = Workout::factory()->for(User::factory())->create();
 
         $this->actingAs(User::factory()->create())
             ->getJson(route('workouts.show', $workout))
