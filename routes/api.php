@@ -8,10 +8,8 @@ use App\Http\Controllers\Auth\ResendVerificationController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use App\Http\Controllers\ExerciseRecommendationController;
 use App\Http\Controllers\ExerciseSearchController;
-use App\Http\Controllers\ListWorkoutsController;
 use App\Http\Controllers\MuscleGroupController;
-use App\Http\Controllers\ShowWorkoutController;
-use App\Http\Controllers\StoreWorkoutController;
+use App\Http\Controllers\WorkoutController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -68,14 +66,8 @@ Route::middleware('auth:sanctum')->group(function () {
     | Workouts
     |--------------------------------------------------------------------------
     */
-    Route::get('workouts', ListWorkoutsController::class)
-        ->name('workouts.index');
-
-    Route::post('workouts', StoreWorkoutController::class)
-        ->name('workouts.store');
-
-    Route::get('workouts/{workout}', ShowWorkoutController::class)
-        ->can('view', 'workout')
-        ->name('workouts.show');
+    Route::apiResource('workouts', WorkoutController::class)
+        ->only(['index', 'store', 'show'])
+        ->middlewareFor('show', 'can:view,workout');
 
 });
