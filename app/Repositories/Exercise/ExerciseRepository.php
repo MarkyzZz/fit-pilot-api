@@ -3,6 +3,7 @@
 namespace App\Repositories\Exercise;
 
 use App\Enums\MuscleRole;
+use App\Enums\PerPage;
 use App\Models\Exercise;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class ExerciseRepository implements ExerciseRepositoryInterface
 {
-    public function recommendations(array $muscleGroupSlugs, int $perPage): LengthAwarePaginator
+    public function recommendations(array $muscleGroupSlugs, PerPage $perPage): LengthAwarePaginator
     {
         $selected = static fn (Builder|BelongsToMany $query) => $query->whereIn('muscle_groups.slug', $muscleGroupSlugs);
 
@@ -25,7 +26,7 @@ class ExerciseRepository implements ExerciseRepositoryInterface
             ->orderByDesc('primary_match_count')
             ->orderByDesc('match_count')
             ->orderBy('name')
-            ->paginate($perPage)
+            ->paginate($perPage->value)
             ->withQueryString();
     }
 }

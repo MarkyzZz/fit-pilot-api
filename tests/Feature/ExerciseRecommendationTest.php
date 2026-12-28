@@ -3,6 +3,7 @@
 namespace Feature;
 
 use App\Actions\Exercise\SyncExerciseMuscleGroupsAction;
+use App\Enums\PerPage;
 use App\Models\Exercise;
 use App\Models\User;
 use Database\Seeders\MuscleGroupSeeder;
@@ -87,16 +88,33 @@ class ExerciseRecommendationTest extends TestCase
     #[Test]
     public function results_are_paginated(): void
     {
-        foreach (range(1, 3) as $number) {
+        foreach (range(1, 26) as $number) {
             $this->exercise("Push Up {$number}", ['chest'], []);
         }
+        $user = User::factory()->create();
 
+        $this->actingAs($user)
+            ->getJson(route('exercises.recommendations', ['muscle_groups' => ['chest']]))
+            ->assertOk()
+            ->assertJsonCount(PerPage::Twelve->value, 'data')
+            ->assertJsonPath('meta.per_page', PerPage::Twelve->value)
+            ->assertJsonPath('meta.last_page', 3);
+
+        $this->actingAs($user)
+            ->getJson(route('exercises.recommendations', ['muscle_groups' => ['chest'], 'per_page' => PerPage::TwentyFive->value]))
+            ->assertOk()
+            ->assertJsonCount(PerPage::TwentyFive->value, 'data')
+            ->assertJsonPath('meta.total', 26)
+            ->assertJsonPath('meta.last_page', 2);
+    }
+
+    #[Test]
+    public function per_page_must_be_an_allowed_page_size(): void
+    {
         $this->actingAs(User::factory()->create())
             ->getJson(route('exercises.recommendations', ['muscle_groups' => ['chest'], 'per_page' => 2]))
-            ->assertOk()
-            ->assertJsonCount(2, 'data')
-            ->assertJsonPath('meta.total', 3)
-            ->assertJsonPath('meta.last_page', 2);
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('per_page');
     }
 
     /**
