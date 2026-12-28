@@ -35,6 +35,8 @@ class ShowWorkoutTest extends TestCase
                 'id',
                 'name',
                 'notes',
+                'muscleGroups',
+                'secondaryMuscleGroups',
                 'createdAt',
                 'updatedAt',
                 'exercises' => ['*' => [

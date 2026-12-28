@@ -8,6 +8,6 @@ class WorkoutRepository implements WorkoutRepositoryInterface
 {
     public function withExercises(Workout $workout): Workout
     {
-        return $workout->load('workoutExercises.exercise');
+        return $workout->load(['workoutExercises.exercise', 'exercises.muscleGroups']);
     }
 }
