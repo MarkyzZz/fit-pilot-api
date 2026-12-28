@@ -16,7 +16,9 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             UserSeeder::class,
+            MuscleGroupSeeder::class,
             ExerciseSeeder::class,
+            ExerciseMuscleGroupSeeder::class,
         ]);
     }
 }
