@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\ResendVerificationController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use App\Http\Controllers\ExerciseRecommendationController;
 use App\Http\Controllers\ExerciseSearchController;
+use App\Http\Controllers\ListWorkoutsController;
 use App\Http\Controllers\MuscleGroupController;
 use App\Http\Controllers\ShowWorkoutController;
 use App\Http\Controllers\StoreWorkoutController;
@@ -43,7 +44,6 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('whoami', AuthController::class)->name('whoami');
 
-
     /*
     |--------------------------------------------------------------------------
     | Exercises
@@ -68,6 +68,9 @@ Route::middleware('auth:sanctum')->group(function () {
     | Workouts
     |--------------------------------------------------------------------------
     */
+    Route::get('workouts', ListWorkoutsController::class)
+        ->name('workouts.index');
+
     Route::post('workouts', StoreWorkoutController::class)
         ->name('workouts.store');
 
