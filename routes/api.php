@@ -6,7 +6,11 @@ use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResendVerificationController;
 use App\Http\Controllers\Auth\VerifyEmailController;
+use App\Http\Controllers\ExerciseRecommendationController;
 use App\Http\Controllers\ExerciseSearchController;
+use App\Http\Controllers\MuscleGroupController;
+use App\Http\Controllers\ShowWorkoutController;
+use App\Http\Controllers\StoreWorkoutController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -47,5 +51,28 @@ Route::middleware('auth:sanctum')->group(function () {
     */
     Route::get('exercises', ExerciseSearchController::class)
         ->name('exercises.search');
+
+    Route::get('exercises/recommendations', ExerciseRecommendationController::class)
+        ->name('exercises.recommendations');
+
+    /*
+    |--------------------------------------------------------------------------
+    | Muscle groups
+    |--------------------------------------------------------------------------
+    */
+    Route::get('muscle-groups', MuscleGroupController::class)
+        ->name('muscle-groups.index');
+
+    /*
+    |--------------------------------------------------------------------------
+    | Workouts
+    |--------------------------------------------------------------------------
+    */
+    Route::post('workouts', StoreWorkoutController::class)
+        ->name('workouts.store');
+
+    Route::get('workouts/{workout}', ShowWorkoutController::class)
+        ->can('view', 'workout')
+        ->name('workouts.show');
 
 });
