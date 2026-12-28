@@ -2,33 +2,27 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Workout\CreateWorkoutAction;
 use App\Http\Requests\StoreWorkoutRequest;
 use App\Http\Resources\WorkoutResource;
-use App\Models\Workout;
+use App\Repositories\Workout\WorkoutRepositoryInterface;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\DB;
 
 class StoreWorkoutController extends Controller
 {
+    public function __construct(
+        private readonly CreateWorkoutAction $createWorkout,
+        private readonly WorkoutRepositoryInterface $workouts,
+    ) {}
+
     /**
      * Create a workout with its exercises. Positions follow the order of the exercises array.
      */
     public function __invoke(StoreWorkoutRequest $request): JsonResponse
     {
-        $workout = DB::transaction(static function () use ($request): Workout {
-            $workout = $request->user()->workouts()->create($request->safe()->only(['name', 'notes']));
+        $workout = $this->createWorkout->handle($request->user(), $request->toData());
 
-            $workout->workoutExercises()->createMany(
-                collect($request->validated('exercises'))
-                    ->values()
-                    ->map(static fn (array $exercise, int $index): array => [...$exercise, 'position' => $index + 1])
-                    ->all(),
-            );
-
-            return $workout;
-        });
-
-        return WorkoutResource::make($workout->load('workoutExercises.exercise'))
+        return WorkoutResource::make($this->workouts->withExercises($workout))
             ->response()
             ->setStatusCode(JsonResponse::HTTP_CREATED);
     }
