@@ -19,6 +19,17 @@ class MuscleGroupTest extends TestCase
     }
 
     #[Test]
+    public function it_returns_the_muscle_group_structure(): void
+    {
+        $this->seed(MuscleGroupSeeder::class);
+
+        $this->actingAs(User::factory()->create())
+            ->getJson(route('muscle-groups.index'))
+            ->assertOk()
+            ->assertJsonStructure(['data' => ['*' => ['id', 'slug', 'name', 'bodySide']]]);
+    }
+
+    #[Test]
     public function it_lists_all_muscle_groups(): void
     {
         $this->seed(MuscleGroupSeeder::class);
@@ -27,7 +38,7 @@ class MuscleGroupTest extends TestCase
             ->getJson(route('muscle-groups.index'))
             ->assertOk()
             ->assertJsonCount(11, 'data')
-            ->assertJsonStructure(['data' => ['*' => ['id', 'slug', 'name', 'bodySide']]])
-            ->assertJsonFragment(['slug' => 'chest', 'name' => 'Chest', 'bodySide' => 'front']);
+            ->assertJsonFragment(['slug' => 'chest', 'name' => 'Chest', 'bodySide' => 'front'])
+            ->assertJsonFragment(['slug' => 'triceps', 'name' => 'Triceps', 'bodySide' => 'back']);
     }
 }

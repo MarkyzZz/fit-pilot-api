@@ -8,6 +8,7 @@ use App\Models\Exercise;
 use App\Models\User;
 use Database\Seeders\MuscleGroupSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -28,20 +29,79 @@ class ExerciseRecommendationTest extends TestCase
         $this->getJson(route('exercises.recommendations', ['muscle_groups' => ['chest']]))->assertUnauthorized();
     }
 
+    /**
+     * @param  array<string, mixed>  $query
+     */
     #[Test]
-    public function muscle_groups_are_required_and_must_exist(): void
+    #[DataProvider('invalidQueries')]
+    public function it_rejects_invalid_input(array $query, string $field): void
     {
-        $user = User::factory()->create();
-
-        $this->actingAs($user)
-            ->getJson(route('exercises.recommendations'))
+        $this->actingAs(User::factory()->create())
+            ->getJson(route('exercises.recommendations', $query))
             ->assertUnprocessable()
-            ->assertJsonValidationErrors('muscle_groups');
+            ->assertJsonValidationErrors($field);
+    }
 
-        $this->actingAs($user)
-            ->getJson(route('exercises.recommendations', ['muscle_groups' => ['obliques']]))
-            ->assertUnprocessable()
-            ->assertJsonValidationErrors('muscle_groups.0');
+    /**
+     * @return array<string, array{array<string, mixed>, string}>
+     */
+    public static function invalidQueries(): array
+    {
+        return [
+            'missing muscle groups' => [[], 'muscle_groups'],
+            'unknown muscle group' => [['muscle_groups' => ['obliques']], 'muscle_groups.0'],
+            'duplicate muscle groups' => [['muscle_groups' => ['chest', 'chest']], 'muscle_groups.0'],
+            'page size not allowed' => [['muscle_groups' => ['chest'], 'per_page' => 2], 'per_page'],
+            'page size between allowed values' => [['muscle_groups' => ['chest'], 'per_page' => 13], 'per_page'],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('pageSizes')]
+    public function it_accepts_every_allowed_page_size(PerPage $perPage): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->getJson(route('exercises.recommendations', ['muscle_groups' => ['chest'], 'per_page' => $perPage->value]))
+            ->assertOk()
+            ->assertJsonPath('meta.per_page', $perPage->value);
+    }
+
+    /**
+     * @return array<string, array{PerPage}>
+     */
+    public static function pageSizes(): array
+    {
+        return collect(PerPage::cases())
+            ->mapWithKeys(static fn (PerPage $perPage): array => [$perPage->name => [$perPage]])
+            ->all();
+    }
+
+    #[Test]
+    public function it_returns_the_recommendation_structure(): void
+    {
+        $this->exercise('Bench Press', ['chest'], ['triceps']);
+
+        $this->actingAs(User::factory()->create())
+            ->getJson(route('exercises.recommendations', ['muscle_groups' => ['chest']]))
+            ->assertOk()
+            ->assertJsonStructure([
+                'data' => ['*' => [
+                    'id',
+                    'name',
+                    'force',
+                    'level',
+                    'mechanic',
+                    'equipment',
+                    'category',
+                    'primaryMuscles',
+                    'secondaryMuscles',
+                    'instructions',
+                    'matchedMuscleGroups' => ['*' => ['slug', 'role']],
+                    'isPrimaryMatch',
+                ]],
+                'links' => ['first', 'last', 'prev', 'next'],
+                'meta' => ['current_page', 'from', 'last_page', 'links', 'path', 'per_page', 'to', 'total'],
+            ]);
     }
 
     #[Test]
@@ -106,15 +166,6 @@ class ExerciseRecommendationTest extends TestCase
             ->assertJsonCount(PerPage::TwentyFive->value, 'data')
             ->assertJsonPath('meta.total', 26)
             ->assertJsonPath('meta.last_page', 2);
-    }
-
-    #[Test]
-    public function per_page_must_be_an_allowed_page_size(): void
-    {
-        $this->actingAs(User::factory()->create())
-            ->getJson(route('exercises.recommendations', ['muscle_groups' => ['chest'], 'per_page' => 2]))
-            ->assertUnprocessable()
-            ->assertJsonValidationErrors('per_page');
     }
 
     /**

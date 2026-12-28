@@ -23,7 +23,7 @@ class ShowWorkoutTest extends TestCase
     }
 
     #[Test]
-    public function owner_can_view_their_workout(): void
+    public function it_returns_the_workout_structure(): void
     {
         $workout = Workout::factory()->for(User::factory())->create();
         WorkoutExercise::factory()->for($workout)->for(Exercise::factory())->create();
@@ -31,9 +31,59 @@ class ShowWorkoutTest extends TestCase
         $this->actingAs($workout->user)
             ->getJson(route('workouts.show', $workout))
             ->assertOk()
+            ->assertJsonStructure(['data' => [
+                'id',
+                'name',
+                'notes',
+                'createdAt',
+                'updatedAt',
+                'exercises' => ['*' => [
+                    'id',
+                    'position',
+                    'sets',
+                    'reps',
+                    'restSeconds',
+                    'exercise' => [
+                        'id',
+                        'name',
+                        'force',
+                        'level',
+                        'mechanic',
+                        'equipment',
+                        'category',
+                        'primaryMuscles',
+                        'secondaryMuscles',
+                        'instructions',
+                    ],
+                ]],
+            ]]);
+    }
+
+    #[Test]
+    public function owner_can_view_their_workout(): void
+    {
+        $workout = Workout::factory()->for(User::factory())->create(['name' => 'Leg day', 'notes' => 'Go heavy']);
+        $exercise = Exercise::factory()->create();
+        WorkoutExercise::factory()->for($workout)->for($exercise)->create([
+            'position' => 1,
+            'sets' => 4,
+            'reps' => 8,
+            'rest_seconds' => 90,
+        ]);
+
+        $this->actingAs($workout->user)
+            ->getJson(route('workouts.show', $workout))
+            ->assertOk()
             ->assertJsonPath('data.id', $workout->id)
+            ->assertJsonPath('data.name', 'Leg day')
+            ->assertJsonPath('data.notes', 'Go heavy')
             ->assertJsonCount(1, 'data.exercises')
-            ->assertJsonStructure(['data' => ['exercises' => ['*' => ['position', 'sets', 'reps', 'restSeconds', 'exercise' => ['id', 'name']]]]]);
+            ->assertJsonPath('data.exercises.0.position', 1)
+            ->assertJsonPath('data.exercises.0.sets', 4)
+            ->assertJsonPath('data.exercises.0.reps', 8)
+            ->assertJsonPath('data.exercises.0.restSeconds', 90)
+            ->assertJsonPath('data.exercises.0.exercise.id', $exercise->id)
+            ->assertJsonPath('data.exercises.0.exercise.name', $exercise->name);
     }
 
     #[Test]
