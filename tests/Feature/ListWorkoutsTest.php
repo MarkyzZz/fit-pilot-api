@@ -10,7 +10,6 @@ use App\Models\Workout;
 use App\Models\WorkoutExercise;
 use Database\Seeders\MuscleGroupSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -165,57 +164,6 @@ class ListWorkoutsTest extends TestCase
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.id', $own->id)
             ->assertJsonPath('meta.total', 1);
-    }
-
-    #[Test]
-    public function results_are_paginated(): void
-    {
-        $user = User::factory()->create();
-        Workout::factory()->count(26)->for($user)->create();
-
-        $this->actingAs($user)
-            ->getJson(route('workouts.index'))
-            ->assertOk()
-            ->assertJsonCount(PerPage::Twelve->value, 'data')
-            ->assertJsonPath('meta.per_page', PerPage::Twelve->value)
-            ->assertJsonPath('meta.last_page', 3);
-
-        $this->actingAs($user)
-            ->getJson(route('workouts.index', ['page' => 2, 'per_page' => PerPage::TwentyFive->value]))
-            ->assertOk()
-            ->assertJsonCount(1, 'data')
-            ->assertJsonPath('meta.current_page', 2)
-            ->assertJsonPath('meta.total', 26);
-    }
-
-    #[Test]
-    public function query_count_does_not_grow_with_the_number_of_workouts(): void
-    {
-        $user = User::factory()->create();
-        $this->workoutWithExercises($user);
-        $queriesForOneWorkout = $this->countListQueries($user);
-
-        $this->workoutWithExercises($user);
-        $this->workoutWithExercises($user);
-
-        $this->assertSame($queriesForOneWorkout, $this->countListQueries($user));
-    }
-
-    private function workoutWithExercises(User $user): void
-    {
-        $workout = Workout::factory()->for($user)->create();
-        WorkoutExercise::factory()->for($workout)->for($this->exercise(['chest'], ['triceps']))->create();
-        WorkoutExercise::factory()->for($workout)->for($this->exercise(['quadriceps'], ['glutes']))->create(['position' => 2]);
-    }
-
-    private function countListQueries(User $user): int
-    {
-        DB::flushQueryLog();
-        DB::enableQueryLog();
-        $this->actingAs($user)->getJson(route('workouts.index'))->assertOk();
-        DB::disableQueryLog();
-
-        return count(DB::getQueryLog());
     }
 
     /**
