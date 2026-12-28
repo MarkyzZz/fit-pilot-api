@@ -10,6 +10,16 @@ Route → FormRequest → Controller → Action (writes) / Repository (reads) �
 
 Controllers stay thin: validate with a FormRequest, call an Action or a Repository, return an API Resource.
 
+## Controllers
+
+- A CRUD resource (e.g. workouts) gets one resource controller, `app/Http/Controllers/<Model>Controller.php`,
+  with the standard `index` / `store` / `show` / `update` / `destroy` methods, registered with
+  `Route::apiResource(...)->only([...])`
+- Authorize per method with `->middlewareFor('show', 'can:view,workout')` on the resource registration
+- Inject the Repository in the constructor and each Action into the method that uses it
+- Endpoints that are not part of a CRUD resource (auth, search, recommendations) stay single-action
+  controllers with `__invoke`
+
 ## Actions: code that stores data
 
 Anything that creates, updates, deletes or syncs data lives in an Action, never in a controller or a model.
@@ -39,9 +49,9 @@ class CreateWorkoutAction
   and can be reused from jobs, commands and seeders
 
 ```php
-public function __invoke(StoreWorkoutRequest $request): JsonResponse
+public function store(StoreWorkoutRequest $request, CreateWorkoutAction $createWorkout): JsonResponse
 {
-    $workout = $this->createWorkout->handle($request->user(), $request->toData());
+    $workout = $createWorkout->handle($request->user(), $request->toData());
     // ...
 }
 ```
