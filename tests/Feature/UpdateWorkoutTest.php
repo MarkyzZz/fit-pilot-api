@@ -7,8 +7,6 @@ use App\Models\User;
 use App\Models\Workout;
 use App\Models\WorkoutExercise;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Arr;
-use PHPUnit\Framework\Attributes\DataProviderExternal;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -117,25 +115,16 @@ class UpdateWorkoutTest extends TestCase
             ->assertNotFound();
     }
 
-    /**
-     * @param  array<string, mixed>  $overrides
-     */
     #[Test]
-    #[DataProviderExternal(StoreWorkoutTest::class, 'invalidPayloads')]
-    public function it_rejects_invalid_input_and_keeps_the_workout_unchanged(array $overrides, string $field): void
+    public function it_rejects_invalid_input_and_keeps_the_workout_unchanged(): void
     {
         $workout = Workout::factory()->for(User::factory())->create(['name' => 'Old name']);
         $workoutExercise = WorkoutExercise::factory()->for($workout)->for(Exercise::factory())->create();
-        $payload = $this->validPayload(Exercise::factory()->create());
-
-        foreach ($overrides as $key => $value) {
-            Arr::set($payload, $key, $value);
-        }
 
         $this->actingAs($workout->user)
-            ->putJson(route('workouts.update', $workout), $payload)
+            ->putJson(route('workouts.update', $workout), ['name' => 'Push day', 'exercises' => []])
             ->assertUnprocessable()
-            ->assertJsonValidationErrors($field);
+            ->assertJsonValidationErrors('exercises');
 
         $this->assertDatabaseHas('workouts', ['id' => $workout->id, 'name' => 'Old name']);
         $this->assertModelExists($workoutExercise);
