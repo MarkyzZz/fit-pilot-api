@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Workout\CreateWorkoutAction;
+use App\Actions\Workout\DeleteWorkoutAction;
 use App\Enums\PerPage;
 use App\Http\Requests\ListWorkoutsRequest;
 use App\Http\Requests\StoreWorkoutRequest;
@@ -11,6 +12,7 @@ use App\Models\Workout;
 use App\Repositories\Workout\WorkoutRepositoryInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 class WorkoutController extends Controller
 {
@@ -36,5 +38,12 @@ class WorkoutController extends Controller
     public function show(Workout $workout): WorkoutResource
     {
         return WorkoutResource::make($this->workouts->withExercises($workout));
+    }
+
+    public function destroy(Workout $workout, DeleteWorkoutAction $deleteWorkout): Response
+    {
+        $deleteWorkout->handle($workout);
+
+        return response()->noContent();
     }
 }
