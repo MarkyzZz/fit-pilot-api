@@ -67,8 +67,9 @@ Route::middleware('auth:sanctum')->group(function () {
     |--------------------------------------------------------------------------
     */
     Route::apiResource('workouts', WorkoutController::class)
-        ->only(['index', 'store', 'show', 'destroy'])
+        ->only(['index', 'store', 'show', 'update', 'destroy'])
         ->middlewareFor('show', 'can:view,workout')
+        ->middlewareFor('update', 'can:update,workout')
         ->middlewareFor('destroy', 'can:delete,workout');
 
 });
