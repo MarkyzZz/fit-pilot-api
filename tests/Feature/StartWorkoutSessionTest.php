@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Models\Workout;
 use App\Models\WorkoutExercise;
 use App\Models\WorkoutSession;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -110,6 +111,17 @@ class StartWorkoutSessionTest extends TestCase
             ->assertConflict();
 
         $this->assertDatabaseCount('workout_sessions', 1);
+    }
+
+    #[Test]
+    public function database_allows_only_one_in_progress_session_per_user(): void
+    {
+        $user = User::factory()->create();
+        WorkoutSession::factory()->for($user)->create();
+
+        $this->expectException(UniqueConstraintViolationException::class);
+
+        WorkoutSession::factory()->for($user)->create();
     }
 
     #[Test]
