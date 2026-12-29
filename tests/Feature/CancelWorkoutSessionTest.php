@@ -39,6 +39,8 @@ class CancelWorkoutSessionTest extends TestCase
                 'status',
                 'startedAt',
                 'finishedAt',
+                'pausedAt',
+                'pausedSeconds',
                 'createdAt',
                 'updatedAt',
                 'exercises' => ['*' => ['position', 'exercise', 'sets']],

@@ -25,6 +25,8 @@ class WorkoutSessionResource extends JsonResource
             'status' => $this->status,
             'startedAt' => $this->started_at,
             'finishedAt' => $this->finished_at,
+            'pausedAt' => $this->paused_at,
+            'pausedSeconds' => $this->paused_seconds,
             'exercises' => $this->whenLoaded('sets', fn (): Collection => $this->exercises()),
             'createdAt' => $this->created_at,
             'updatedAt' => $this->updated_at,

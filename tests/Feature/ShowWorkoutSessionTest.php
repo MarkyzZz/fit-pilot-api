@@ -38,6 +38,8 @@ class ShowWorkoutSessionTest extends TestCase
                 'status',
                 'startedAt',
                 'finishedAt',
+                'pausedAt',
+                'pausedSeconds',
                 'createdAt',
                 'updatedAt',
                 'exercises' => ['*' => [

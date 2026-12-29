@@ -41,6 +41,8 @@ class StartWorkoutSessionTest extends TestCase
                 'status',
                 'startedAt',
                 'finishedAt',
+                'pausedAt',
+                'pausedSeconds',
                 'createdAt',
                 'updatedAt',
                 'exercises' => ['*' => [

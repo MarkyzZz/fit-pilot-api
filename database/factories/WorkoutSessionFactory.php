@@ -23,7 +23,16 @@ class WorkoutSessionFactory extends Factory
             'status' => WorkoutSessionStatus::InProgress,
             'started_at' => now(),
             'finished_at' => null,
+            'paused_at' => null,
+            'paused_seconds' => 0,
         ];
+    }
+
+    public function paused(): static
+    {
+        return $this->state(fn (): array => [
+            'paused_at' => now(),
+        ]);
     }
 
     public function completed(): static

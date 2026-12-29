@@ -35,4 +35,26 @@ class WorkoutSessionPolicy
             ? Response::allow()
             : Response::denyWithStatus(HttpResponse::HTTP_CONFLICT, 'This workout session is no longer in progress.');
     }
+
+    public function pause(User $user, WorkoutSession $session): Response
+    {
+        $update = $this->update($user, $session);
+
+        if ($update->denied() || $session->paused_at === null) {
+            return $update;
+        }
+
+        return Response::denyWithStatus(HttpResponse::HTTP_CONFLICT, 'This workout session is already paused.');
+    }
+
+    public function resume(User $user, WorkoutSession $session): Response
+    {
+        $update = $this->update($user, $session);
+
+        if ($update->denied() || $session->paused_at !== null) {
+            return $update;
+        }
+
+        return Response::denyWithStatus(HttpResponse::HTTP_CONFLICT, 'This workout session is not paused.');
+    }
 }

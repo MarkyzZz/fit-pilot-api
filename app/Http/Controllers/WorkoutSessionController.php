@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\WorkoutSession\CloseWorkoutSessionAction;
+use App\Actions\WorkoutSession\ResumeWorkoutSessionAction;
 use App\Actions\WorkoutSession\StartWorkoutSessionAction;
 use App\Enums\WorkoutSessionStatus;
 use App\Http\Resources\WorkoutSessionResource;
@@ -29,22 +31,34 @@ class WorkoutSessionController extends Controller
         return WorkoutSessionResource::make($this->sessions->withSets($workoutSession));
     }
 
-    public function finish(WorkoutSession $workoutSession): WorkoutSessionResource
+    public function pause(WorkoutSession $workoutSession): WorkoutSessionResource
     {
-        return $this->close($workoutSession, WorkoutSessionStatus::Completed);
+        $workoutSession->update(['paused_at' => now()]);
+
+        return WorkoutSessionResource::make($this->sessions->withSets($workoutSession));
     }
 
-    public function cancel(WorkoutSession $workoutSession): WorkoutSessionResource
-    {
-        return $this->close($workoutSession, WorkoutSessionStatus::Cancelled);
+    public function resume(
+        WorkoutSession $workoutSession,
+        ResumeWorkoutSessionAction $resumeWorkoutSession,
+    ): WorkoutSessionResource {
+        return WorkoutSessionResource::make($this->sessions->withSets($resumeWorkoutSession->handle($workoutSession)));
     }
 
-    private function close(WorkoutSession $workoutSession, WorkoutSessionStatus $status): WorkoutSessionResource
-    {
-        $workoutSession->update([
-            'status' => $status,
-            'finished_at' => now(),
-        ]);
+    public function finish(
+        WorkoutSession $workoutSession,
+        CloseWorkoutSessionAction $closeWorkoutSession,
+    ): WorkoutSessionResource {
+        $closeWorkoutSession->handle($workoutSession, WorkoutSessionStatus::Completed);
+
+        return WorkoutSessionResource::make($this->sessions->withSets($workoutSession));
+    }
+
+    public function cancel(
+        WorkoutSession $workoutSession,
+        CloseWorkoutSessionAction $closeWorkoutSession,
+    ): WorkoutSessionResource {
+        $closeWorkoutSession->handle($workoutSession, WorkoutSessionStatus::Cancelled);
 
         return WorkoutSessionResource::make($this->sessions->withSets($workoutSession));
     }

@@ -89,6 +89,13 @@ Route::middleware('auth:sanctum')->group(function () {
             ->middleware('can:view,workoutSession')
             ->name('show');
 
+        Route::post('pause', [WorkoutSessionController::class, 'pause'])
+            ->middleware('can:pause,workoutSession')
+            ->name('pause');
+        Route::post('resume', [WorkoutSessionController::class, 'resume'])
+            ->middleware('can:resume,workoutSession')
+            ->name('resume');
+
         Route::middleware('can:update,workoutSession')->group(function () {
             Route::post('finish', [WorkoutSessionController::class, 'finish'])->name('finish');
             Route::post('cancel', [WorkoutSessionController::class, 'cancel'])->name('cancel');

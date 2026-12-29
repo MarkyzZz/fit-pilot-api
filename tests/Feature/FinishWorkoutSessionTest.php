@@ -39,6 +39,8 @@ class FinishWorkoutSessionTest extends TestCase
                 'status',
                 'startedAt',
                 'finishedAt',
+                'pausedAt',
+                'pausedSeconds',
                 'createdAt',
                 'updatedAt',
                 'exercises' => ['*' => ['position', 'exercise', 'sets']],
@@ -59,6 +61,22 @@ class FinishWorkoutSessionTest extends TestCase
         $session->refresh();
         $this->assertSame(WorkoutSessionStatus::Completed, $session->status);
         $this->assertNotNull($session->finished_at);
+    }
+
+    #[Test]
+    public function finishing_a_paused_session_adds_the_current_pause(): void
+    {
+        $this->freezeSecond();
+        $session = WorkoutSession::factory()->for(User::factory())->create([
+            'paused_at' => now()->subSeconds(30),
+            'paused_seconds' => 60,
+        ]);
+
+        $this->actingAs($session->user)
+            ->postJson(route('workout-sessions.finish', $session))
+            ->assertOk()
+            ->assertJsonPath('data.pausedAt', null)
+            ->assertJsonPath('data.pausedSeconds', 90);
     }
 
     #[Test]

@@ -87,6 +87,16 @@ class UpdateWorkoutSessionSetTest extends TestCase
     }
 
     #[Test]
+    public function sets_of_a_paused_session_can_still_be_updated(): void
+    {
+        $set = $this->createSet(WorkoutSession::factory()->for(User::factory())->paused()->create());
+
+        $this->actingAs($set->workoutSession->user)
+            ->patchJson($this->url($set), $this->validPayload())
+            ->assertOk();
+    }
+
+    #[Test]
     public function sets_of_a_finished_session_cannot_be_updated(): void
     {
         $set = $this->createSet(WorkoutSession::factory()->for(User::factory())->completed()->create());

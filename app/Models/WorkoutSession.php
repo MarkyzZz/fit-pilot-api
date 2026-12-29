@@ -15,6 +15,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'status',
     'started_at',
     'finished_at',
+    'paused_at',
+    'paused_seconds',
 ])]
 class WorkoutSession extends Model
 {
@@ -52,6 +54,7 @@ class WorkoutSession extends Model
             'status' => WorkoutSessionStatus::class,
             'started_at' => 'datetime',
             'finished_at' => 'datetime',
+            'paused_at' => 'datetime',
         ];
     }
 }
