@@ -2,7 +2,7 @@
 
 namespace App\Data\Workout;
 
-readonly class CreateWorkoutExerciseData
+readonly class WorkoutExerciseData
 {
     public function __construct(
         public int $exerciseId,
