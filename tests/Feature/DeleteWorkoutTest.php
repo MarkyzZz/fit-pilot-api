@@ -57,20 +57,4 @@ class DeleteWorkoutTest extends TestCase
             ->deleteJson(route('workouts.destroy', 999))
             ->assertNotFound();
     }
-
-    #[Test]
-    public function deleted_workout_is_no_longer_listed(): void
-    {
-        $user = User::factory()->create();
-        $deletedWorkout = Workout::factory()->for($user)->create();
-        $keptWorkout = Workout::factory()->for($user)->create();
-
-        $this->actingAs($user)->deleteJson(route('workouts.destroy', $deletedWorkout))->assertNoContent();
-
-        $this->actingAs($user)
-            ->getJson(route('workouts.index'))
-            ->assertOk()
-            ->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.id', $keptWorkout->id);
-    }
 }

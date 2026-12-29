@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Actions\Workout\CreateWorkoutAction;
-use App\Actions\Workout\DeleteWorkoutAction;
 use App\Enums\PerPage;
 use App\Http\Requests\ListWorkoutsRequest;
 use App\Http\Requests\StoreWorkoutRequest;
@@ -40,9 +39,9 @@ class WorkoutController extends Controller
         return WorkoutResource::make($this->workouts->withExercises($workout));
     }
 
-    public function destroy(Workout $workout, DeleteWorkoutAction $deleteWorkout): Response
+    public function destroy(Workout $workout): Response
     {
-        $deleteWorkout->handle($workout);
+        $workout->delete();
 
         return response()->noContent();
     }
