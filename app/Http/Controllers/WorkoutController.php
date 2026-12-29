@@ -6,8 +6,7 @@ use App\Actions\Workout\CreateWorkoutAction;
 use App\Actions\Workout\UpdateWorkoutAction;
 use App\Enums\PerPage;
 use App\Http\Requests\ListWorkoutsRequest;
-use App\Http\Requests\StoreWorkoutRequest;
-use App\Http\Requests\UpdateWorkoutRequest;
+use App\Http\Requests\WorkoutRequest;
 use App\Http\Resources\WorkoutResource;
 use App\Models\Workout;
 use App\Repositories\Workout\WorkoutRepositoryInterface;
@@ -27,7 +26,7 @@ class WorkoutController extends Controller
         ));
     }
 
-    public function store(StoreWorkoutRequest $request, CreateWorkoutAction $createWorkout): JsonResponse
+    public function store(WorkoutRequest $request, CreateWorkoutAction $createWorkout): JsonResponse
     {
         $workout = $createWorkout->handle($request->user(), $request->toData());
 
@@ -41,7 +40,7 @@ class WorkoutController extends Controller
         return WorkoutResource::make($this->workouts->withExercises($workout));
     }
 
-    public function update(UpdateWorkoutRequest $request, Workout $workout, UpdateWorkoutAction $updateWorkout): WorkoutResource
+    public function update(WorkoutRequest $request, Workout $workout, UpdateWorkoutAction $updateWorkout): WorkoutResource
     {
         $workout = $updateWorkout->handle($workout, $request->toData());
 

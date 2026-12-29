@@ -7,7 +7,7 @@ use App\Data\Workout\WorkoutExerciseData;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
-class StoreWorkoutRequest extends FormRequest
+class WorkoutRequest extends FormRequest
 {
     /**
      * @return array<string, ValidationRule|array<mixed>|string>
