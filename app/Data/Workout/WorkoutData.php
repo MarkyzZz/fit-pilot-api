@@ -2,10 +2,10 @@
 
 namespace App\Data\Workout;
 
-readonly class CreateWorkoutData
+readonly class WorkoutData
 {
     /**
-     * @param  list<CreateWorkoutExerciseData>  $exercises
+     * @param  list<WorkoutExerciseData>  $exercises
      */
     public function __construct(
         public string $name,

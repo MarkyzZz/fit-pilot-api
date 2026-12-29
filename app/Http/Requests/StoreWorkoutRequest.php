@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests;
 
-use App\Data\Workout\CreateWorkoutData;
-use App\Data\Workout\CreateWorkoutExerciseData;
+use App\Data\Workout\WorkoutData;
+use App\Data\Workout\WorkoutExerciseData;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -25,13 +25,13 @@ class StoreWorkoutRequest extends FormRequest
         ];
     }
 
-    public function toData(): CreateWorkoutData
+    public function toData(): WorkoutData
     {
-        return new CreateWorkoutData(
+        return new WorkoutData(
             name: $this->validated('name'),
             notes: $this->validated('notes'),
             exercises: collect($this->validated('exercises'))
-                ->map(CreateWorkoutExerciseData::fromArray(...))
+                ->map(WorkoutExerciseData::fromArray(...))
                 ->values()
                 ->all(),
         );
