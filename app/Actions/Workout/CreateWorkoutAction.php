@@ -3,7 +3,6 @@
 namespace App\Actions\Workout;
 
 use App\Data\Workout\WorkoutData;
-use App\Data\Workout\WorkoutExerciseData;
 use App\Models\User;
 use App\Models\Workout;
 use Illuminate\Support\Facades\DB;
@@ -18,15 +17,7 @@ class CreateWorkoutAction
                 'notes' => $data->notes,
             ]);
 
-            $workout->workoutExercises()->createMany(
-                collect($data->exercises)
-                    ->values()
-                    ->map(static fn (WorkoutExerciseData $exercise, int $index): array => [
-                        ...$exercise->toArray(),
-                        'position' => $index + 1,
-                    ])
-                    ->all(),
-            );
+            $workout->workoutExercises()->createMany($data->positionedExercises());
 
             return $workout;
         });
