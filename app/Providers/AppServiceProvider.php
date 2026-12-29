@@ -8,6 +8,8 @@ use App\Repositories\MuscleGroup\MuscleGroupRepository;
 use App\Repositories\MuscleGroup\MuscleGroupRepositoryInterface;
 use App\Repositories\Workout\WorkoutRepository;
 use App\Repositories\Workout\WorkoutRepositoryInterface;
+use App\Repositories\WorkoutSession\WorkoutSessionRepository;
+use App\Repositories\WorkoutSession\WorkoutSessionRepositoryInterface;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Telescope\TelescopeServiceProvider as LaravelsTelescopeProvider;
 
@@ -20,6 +22,7 @@ class AppServiceProvider extends ServiceProvider
         ExerciseRepositoryInterface::class => ExerciseRepository::class,
         MuscleGroupRepositoryInterface::class => MuscleGroupRepository::class,
         WorkoutRepositoryInterface::class => WorkoutRepository::class,
+        WorkoutSessionRepositoryInterface::class => WorkoutSessionRepository::class,
     ];
 
     public function register(): void
