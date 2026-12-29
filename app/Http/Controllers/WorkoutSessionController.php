@@ -26,6 +26,13 @@ class WorkoutSessionController extends Controller
             ->setStatusCode(JsonResponse::HTTP_CREATED);
     }
 
+    public function active(Request $request): JsonResponse|WorkoutSessionResource
+    {
+        $session = $this->sessions->inProgressFor($request->user());
+
+        return $session ? WorkoutSessionResource::make($session) : response()->json(['data' => null]);
+    }
+
     public function show(WorkoutSession $workoutSession): WorkoutSessionResource
     {
         return WorkoutSessionResource::make($this->sessions->withSets($workoutSession));

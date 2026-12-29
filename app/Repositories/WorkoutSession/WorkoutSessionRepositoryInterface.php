@@ -12,5 +12,7 @@ interface WorkoutSessionRepositoryInterface
 
     public function hasInProgressFor(User $user): bool;
 
+    public function inProgressFor(User $user): ?WorkoutSession;
+
     public function lastSetAt(WorkoutSession $session, int $position): WorkoutSessionSet;
 }

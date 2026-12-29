@@ -22,6 +22,15 @@ class WorkoutSessionRepository implements WorkoutSessionRepositoryInterface
             ->exists();
     }
 
+    public function inProgressFor(User $user): ?WorkoutSession
+    {
+        return WorkoutSession::query()
+            ->whereBelongsTo($user)
+            ->where('status', WorkoutSessionStatus::InProgress)
+            ->with('sets.exercise')
+            ->first();
+    }
+
     public function lastSetAt(WorkoutSession $session, int $position): WorkoutSessionSet
     {
         return $session->sets()

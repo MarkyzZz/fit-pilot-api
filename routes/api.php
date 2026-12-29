@@ -84,6 +84,9 @@ Route::middleware('auth:sanctum')->group(function () {
         ->middleware(['can:view,workout', 'can:create,'.WorkoutSession::class])
         ->name('workouts.sessions.store');
 
+    Route::get('workout-sessions/active', [WorkoutSessionController::class, 'active'])
+        ->name('workout-sessions.active');
+
     Route::prefix('workout-sessions/{workoutSession}')->name('workout-sessions.')->group(function () {
         Route::get('/', [WorkoutSessionController::class, 'show'])
             ->middleware('can:view,workoutSession')
