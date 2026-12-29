@@ -11,6 +11,7 @@ use App\Models\Workout;
 use App\Repositories\Workout\WorkoutRepositoryInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 class WorkoutController extends Controller
 {
@@ -36,5 +37,12 @@ class WorkoutController extends Controller
     public function show(Workout $workout): WorkoutResource
     {
         return WorkoutResource::make($this->workouts->withExercises($workout));
+    }
+
+    public function destroy(Workout $workout): Response
+    {
+        $workout->delete();
+
+        return response()->noContent();
     }
 }
