@@ -10,6 +10,9 @@ use App\Http\Controllers\ExerciseRecommendationController;
 use App\Http\Controllers\ExerciseSearchController;
 use App\Http\Controllers\MuscleGroupController;
 use App\Http\Controllers\WorkoutController;
+use App\Http\Controllers\WorkoutSessionController;
+use App\Http\Controllers\WorkoutSessionSetController;
+use App\Models\WorkoutSession;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -71,5 +74,37 @@ Route::middleware('auth:sanctum')->group(function () {
         ->middlewareFor('show', 'can:view,workout')
         ->middlewareFor('update', 'can:update,workout')
         ->middlewareFor('destroy', 'can:delete,workout');
+
+    /*
+    |--------------------------------------------------------------------------
+    | Workout sessions
+    |--------------------------------------------------------------------------
+    */
+    Route::post('workouts/{workout}/sessions', [WorkoutSessionController::class, 'store'])
+        ->middleware(['can:view,workout', 'can:create,'.WorkoutSession::class])
+        ->name('workouts.sessions.store');
+
+    Route::prefix('workout-sessions/{workoutSession}')->name('workout-sessions.')->group(function () {
+        Route::get('/', [WorkoutSessionController::class, 'show'])
+            ->middleware('can:view,workoutSession')
+            ->name('show');
+
+        Route::post('pause', [WorkoutSessionController::class, 'pause'])
+            ->middleware('can:pause,workoutSession')
+            ->name('pause');
+        Route::post('resume', [WorkoutSessionController::class, 'resume'])
+            ->middleware('can:resume,workoutSession')
+            ->name('resume');
+
+        Route::middleware('can:update,workoutSession')->group(function () {
+            Route::post('finish', [WorkoutSessionController::class, 'finish'])->name('finish');
+            Route::post('cancel', [WorkoutSessionController::class, 'cancel'])->name('cancel');
+
+            Route::post('sets', [WorkoutSessionSetController::class, 'store'])->name('sets.store');
+            Route::patch('sets/{set}', [WorkoutSessionSetController::class, 'update'])
+                ->scopeBindings()
+                ->name('sets.update');
+        });
+    });
 
 });

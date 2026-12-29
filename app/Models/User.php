@@ -36,6 +36,14 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(Workout::class);
     }
 
+    /**
+     * @return HasMany<WorkoutSession, $this>
+     */
+    public function workoutSessions(): HasMany
+    {
+        return $this->hasMany(WorkoutSession::class);
+    }
+
     public function sendEmailVerificationNotification(): void
     {
         $this->notify(new VerifyEmailNotification);
